@@ -4,70 +4,128 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111111">
-<title>ANWAR AWAD | تحويل الرصيد</title>
+<title>ANWAR AWAD</title>
 <style>
-:root{--bg:#101010;--panel:#1b1b1b;--gold:#d6ad55;--muted:#b8b8b8;--line:#393939}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#282116 0,#101010 42%);color:#f7f3e9;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh}
-.wrap{max-width:620px;margin:auto;padding:24px 16px 44px}
-header{text-align:center;padding:24px 12px 20px}
-.logo{width:64px;height:64px;margin:auto auto 12px;border:2px solid var(--gold);border-radius:18px;display:grid;place-items:center;color:var(--gold);font-size:28px;font-weight:800}
-h1{margin:0;color:var(--gold);letter-spacing:1px;font-size:27px}header p{color:var(--muted);margin:8px 0 0}
-.card{background:rgba(27,27,27,.96);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:14px;box-shadow:0 14px 34px #0005}
-h2{font-size:19px;margin:0 0 16px;color:var(--gold)}
-label{display:block;font-size:14px;color:#e9e1d0;margin:14px 0 7px}
-input,select{width:100%;padding:14px 13px;border-radius:12px;border:1px solid #4b4538;background:#111;color:#fff;font:inherit;outline:none}
-input:focus,select:focus{border-color:var(--gold)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button{width:100%;margin-top:20px;padding:15px;border:0;border-radius:13px;background:linear-gradient(120deg,#f0d38a,#bd8e35);color:#17130c;font-size:17px;font-weight:800}
-.note{font-size:13px;line-height:1.8;color:var(--muted);margin:14px 2px 0}
-#result{display:none;margin-top:16px;padding:14px;border:1px solid var(--gold);border-radius:12px;color:#f3d996;line-height:1.8}
-footer{text-align:center;color:#888;font-size:12px;margin-top:24px}
-@media(max-width:430px){.grid{grid-template-columns:1fr}}
+:root{--gold:#d6ad55;--panel:#1b1b1b;--line:#393939;--muted:#b8b8b8}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#282116 0,#101010 42%);color:#f7f3e9;font-family:system-ui,Tahoma,sans-serif;min-height:100vh}
+.wrap{max-width:680px;margin:auto;padding:20px 15px 40px}
+header{text-align:center;padding:20px 10px}
+.logo{width:64px;height:64px;margin:0 auto 12px;border:2px solid var(--gold);border-radius:18px;display:grid;place-items:center;color:var(--gold);font-size:25px;font-weight:800}
+h1,h2,h3{color:var(--gold)}h1{font-size:29px;margin:8px 0}.sub,.note{color:var(--muted);line-height:1.85}
+.panel{background:var(--panel);border:1px solid #444;border-radius:22px;padding:19px;margin:15px 0}
+h2{font-size:21px;margin:0 0 15px}h3{font-size:17px;margin:18px 0 10px}
+label{display:block;margin:14px 0 7px}
+input,select{width:100%;padding:14px;border:1px solid #514a3b;border-radius:14px;background:#111;color:#fff;font-size:16px}
+button{border:0;border-radius:14px;padding:14px;margin-top:14px;background:linear-gradient(100deg,#f1d58a,#c99a3c);color:#17120a;font-weight:800;font-size:16px}
+button.full{width:100%}.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:14px 0}
+.tabs button{margin:0;background:#292929;color:white;border:1px solid #514a3b}.tabs button.active{background:var(--gold);color:#17120a}
+.subtabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.subtabs button{flex:1;min-width:120px;margin:0;background:#292929;color:#eee;border:1px solid #514a3b}.subtabs button.active{background:#d6ad55;color:#17120a}
+.hidden{display:none!important}.status{padding:12px;border-radius:12px;background:#29251d;color:#f2d995;line-height:1.7;margin-top:12px}
+.record{border:1px solid #494235;border-radius:14px;padding:12px;margin:10px 0;background:#141414;line-height:1.8}
+.record strong{color:#f0d48b}.empty{color:#999;text-align:center;padding:15px}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:13px;background:#343025;color:#f0d48b}
+.pill.ok{background:#173a28;color:#9be0b2}.pill.no{background:#442323;color:#ffb1a8}
+#lock{position:fixed;inset:0;background:#0b0b0bf5;z-index:5;display:grid;place-items:center;padding:18px}
+#lock .panel{width:min(100%,430px);margin:0}.pin{text-align:center;letter-spacing:12px;font-size:24px}
+footer{text-align:center;color:#888;margin-top:24px}
 </style>
 </head>
 <body>
+<div id="lock"><div class="panel"><div class="logo">AA</div><h2 id="lockTitle">إنشاء رمز PIN</h2>
+<p class="note" id="lockText">أنشئ رمزاً من 4 أرقام لفتح الواجهة على هذا الجهاز.</p>
+<label for="pin">رمز PIN</label><input id="pin" class="pin" inputmode="numeric" maxlength="4" type="password" placeholder="••••">
+<button class="full" id="pinBtn" type="button">متابعة</button><div id="pinMsg" class="status hidden"></div>
+<p class="note">رمز تجريبي محفوظ على هذا الجهاز فقط، وليس نظام حماية مصرفياً.</p></div></div>
+
 <div class="wrap">
-<header>
-<div class="logo">AA</div>
-<h1>ANWAR AWAD</h1>
-<p>خدمة طلب تحويل رصيد الموبايل</p>
-</header>
-<section class="card">
-<h2>إنشاء طلب تحويل رصيد</h2>
+<header><div class="logo">AA</div><h1>ANWAR AWAD</h1><p class="sub">خدمة طلب تحويل رصيد الموبايل والمحافظ</p></header>
+
+<div class="tabs">
+<button class="active" id="transferTab" type="button">تحويلات الرصيد</button>
+<button id="walletTab" type="button">حركة المحافظ</button>
+</div>
+
+<section class="panel" id="transferSection">
+<h2>تحويلات الرصيد</h2>
+<div class="subtabs">
+<button class="active" id="transferOutTab" type="button">الصادر</button>
+<button id="transferInTab" type="button">الوارد</button>
+<button id="transferHistoryTab" type="button">سجل التحويلات</button>
+</div>
+<div id="transferEntry">
 <form id="transferForm">
-<label for="network">شركة الخط</label>
-<select id="network" required>
-<option value="">اختر الشركة</option><option>سيريتل</option><option>MTN</option>
-</select>
-<div class="grid">
-<div><label for="sender">رقم المرسل</label><input id="sender" inputmode="tel" placeholder="09xxxxxxxx" required></div>
-<div><label for="receiver">رقم المستلم</label><input id="receiver" inputmode="tel" placeholder="09xxxxxxxx" required></div>
+<label for="transferDirection">نوع الحركة</label><select id="transferDirection"><option value="صادر">صادر</option><option value="وارد">وارد</option></select>
+<label for="company">شركة الخط</label><select id="company" required><option value="">اختر الشركة</option><option>سيريتل</option><option>MTN</option></select>
+<label for="transferNumber">رقم الطرف الآخر</label><input id="transferNumber" inputmode="tel" placeholder="09xxxxxxxx" required>
+<label for="transferAmount">المبلغ</label><input id="transferAmount" type="number" min="1" placeholder="أدخل المبلغ" required>
+<label for="transferCurrency">العملة</label><select id="transferCurrency"><option>ليرة سورية</option><option>دولار أمريكي</option></select>
+<label for="transferStatus">حالة التحويل</label><select id="transferStatus"><option value="قيد المراجعة">قيد المراجعة</option><option value="تم التحويل">تم التحويل</option><option value="لم يتم التحويل">لم يتم التحويل</option></select>
+<button class="full" type="submit">حفظ الحركة في السجل التجريبي</button>
+</form><div id="transferMsg" class="status hidden"></div>
 </div>
-<div class="grid">
-<div><label for="amount">قيمة الرصيد</label><input id="amount" type="number" min="1" step="1" placeholder="مثلاً 5000" required></div>
-<div><label for="currency">العملة</label><select id="currency"><option>ليرة سورية</option><option>دولار أمريكي</option></select></div>
-</div>
-<label for="contact">رقم للتواصل (اختياري)</label>
-<input id="contact" inputmode="tel" placeholder="رقم للتواصل">
-<button type="submit">إرسال طلب تجريبي</button>
-</form>
-<div id="result" role="status"></div>
-<p class="note">تنبيه: هذه نسخة تجريبية لعرض واجهة الطلب فقط. لا يتم تنفيذ تحويل رصيد أو خصم أموال من هذا الموقع. لا تدخل كلمات مرور أو رموز تحقق أو بيانات بطاقات. تفعيل التحويل الحقيقي يحتاج ربطاً رسمياً ومصرحاً به مع شركة الاتصالات.</p>
+<div id="transferHistory" class="hidden"><h3>سجل الصادر والوارد</h3><div id="transferRecords"></div></div>
 </section>
-<footer>© ANWAR AWAD</footer>
+
+<section class="panel hidden" id="walletSection">
+<h2>حركة المحافظ – شام كاش وسيريتل كاش</h2>
+<div class="subtabs">
+<button class="active" id="walletOutTab" type="button">الصادر</button>
+<button id="walletInTab" type="button">الوارد</button>
+<button id="walletHistoryTab" type="button">سجل المحافظ</button>
 </div>
+<div id="walletEntry">
+<form id="walletForm">
+<label for="walletDirection">نوع الحركة</label><select id="walletDirection"><option value="صادر">صادر</option><option value="وارد">وارد</option></select>
+<label for="walletMethod">المحفظة</label><select id="walletMethod" required><option value="">اختر المحفظة</option><option>شام كاش</option><option>سيريتل كاش</option></select>
+<label for="walletAmount">المبلغ المحوّل</label><input id="walletAmount" type="number" min="1" placeholder="أدخل المبلغ" required>
+<label for="walletTransaction">رقم العملية</label><input id="walletTransaction" placeholder="رقم العملية الموجود بالإيصال" required>
+<label for="walletOther">رقم الطرف الآخر (اختياري)</label><input id="walletOther" inputmode="tel" placeholder="رقم الهاتف">
+<label for="walletStatus">حالة العملية</label><select id="walletStatus"><option>قيد المراجعة</option><option>تم التأكيد</option><option>لم يتم التأكيد</option></select>
+<button class="full" type="submit">حفظ الحركة في السجل التجريبي</button>
+</form><div id="walletMsg" class="status hidden"></div>
+</div>
+<div id="walletHistory" class="hidden"><h3>سجل الصادر والوارد للمحافظ</h3><div id="walletRecords"></div></div>
+</section>
+
+<div class="panel note"><b>تنبيه مهم:</b> هذه نسخة تجريبية تحفظ السجلات على نفس الجهاز والمتصفح فقط. التاريخ واليوم يسجلان وقت إدخال الحركة. لا يتم تنفيذ تحويل أو تأكيد دفع تلقائياً، ولا تصل السجلات إلى لوحة إدارة. يلزم خادم وقاعدة بيانات وربط رسمي ومصرّح به لعرض حركات حقيقية ومزامنتها بين الأجهزة. لا تدخل كلمات مرور المحافظ أو رموز التحقق.</div>
+<footer>ANWAR AWAD ©</footer>
+</div>
+
 <script>
-document.getElementById('transferForm').addEventListener('submit',function(e){
- e.preventDefault();
- const network=document.getElementById('network').value;
- const sender=document.getElementById('sender').value.trim();
- const receiver=document.getElementById('receiver').value.trim();
- const amount=document.getElementById('amount').value;
- if(sender===receiver){document.getElementById('result').style.display='block';document.getElementById('result').textContent='يرجى إدخال رقمين مختلفين.';return;}
- const box=document.getElementById('result');
- box.style.display='block';
- box.textContent='تم تجهيز طلب تجريبي لتحويل '+amount+' '+document.getElementById('currency').value+' عبر '+network+' من الرقم '+sender+' إلى الرقم '+receiver+'. لم يتم تنفيذ أي تحويل فعلي.';
-});
+const $=id=>document.getElementById(id);
+const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}};
+const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let pinSaved=localStorage.getItem('anwar_demo_pin');
+if(pinSaved){$('lockTitle').textContent='إدخال رمز PIN';$('lockText').textContent='أدخل رمز PIN المكوّن من 4 أرقام.';$('pinBtn').textContent='فتح التطبيق'}
+$('pin').addEventListener('input',()=>{$('pin').value=$('pin').value.replace(/\D/g,'').slice(0,4)});
+$('pinBtn').onclick=()=>{let v=$('pin').value;if(!/^\d{4}$/.test(v)){$('pinMsg').textContent='أدخل أربعة أرقام بالضبط.';$('pinMsg').classList.remove('hidden');return}
+if(pinSaved&&v!==pinSaved){$('pinMsg').textContent='الرمز غير صحيح.';$('pinMsg').classList.remove('hidden');$('pin').value='';return}
+if(!pinSaved){localStorage.setItem('anwar_demo_pin',v);pinSaved=v}$('lock').classList.add('hidden')};
+
+function mainTab(which){let w=which==='wallet';$('transferSection').classList.toggle('hidden',w);$('walletSection').classList.toggle('hidden',!w);$('transferTab').classList.toggle('active',!w);$('walletTab').classList.toggle('active',w)}
+$('transferTab').onclick=()=>mainTab('transfer');$('walletTab').onclick=()=>mainTab('wallet');
+
+function subTab(prefix,which){
+ let history=which==='history';
+ $(prefix+'Entry').classList.toggle('hidden',history);
+ $(prefix+'History').classList.toggle('hidden',!history);
+ ['Out','In','History'].forEach(x=>$(prefix+x+'Tab').classList.toggle('active',which===x.toLowerCase()));
+ if(history)render(prefix);
+}
+$('transferOutTab').onclick=()=>{$('transferDirection').value='صادر';subTab('transfer','out')};
+$('transferInTab').onclick=()=>{$('transferDirection').value='وارد';subTab('transfer','in')};
+$('transferHistoryTab').onclick=()=>subTab('transfer','history');
+$('walletOutTab').onclick=()=>{$('walletDirection').value='صادر';subTab('wallet','out')};
+$('walletInTab').onclick=()=>{$('walletDirection').value='وارد';subTab('wallet','in')};
+$('walletHistoryTab').onclick=()=>subTab('wallet','history');
+
+function dateInfo(){let d=new Date();return {day:d.toLocaleDateString('ar',{weekday:'long'}),date:d.toLocaleDateString('ar',{year:'numeric',month:'long',day:'numeric'}),time:d.toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'})}}
+$('transferForm').onsubmit=e=>{e.preventDefault();let arr=read('anwar_transfer_records');arr.unshift({direction:$('transferDirection').value,company:$('company').value,number:$('transferNumber').value,amount:$('transferAmount').value,currency:$('transferCurrency').value,status:$('transferStatus').value,...dateInfo()});write('anwar_transfer_records',arr);$('transferMsg').textContent='تم حفظ الحركة في سجل هذا الجهاز فقط.';$('transferMsg').classList.remove('hidden');e.target.reset();$('transferDirection').value='صادر'};
+$('walletForm').onsubmit=e=>{e.preventDefault();let arr=read('anwar_wallet_records');arr.unshift({direction:$('walletDirection').value,method:$('walletMethod').value,amount:$('walletAmount').value,transaction:$('walletTransaction').value,other:$('walletOther').value,status:$('walletStatus').value,...dateInfo()});write('anwar_wallet_records',arr);$('walletMsg').textContent='تم حفظ الحركة في سجل هذا الجهاز فقط.';$('walletMsg').classList.remove('hidden');e.target.reset();$('walletDirection').value='صادر'};
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(prefix){let isT=prefix==='transfer',items=read(isT?'anwar_transfer_records':'anwar_wallet_records'),target=$(isT?'transferRecords':'walletRecords');
+if(!items.length){target.innerHTML='<div class="empty">لا توجد حركات مسجلة بعد.</div>';return}
+target.innerHTML=items.map(x=>`<div class="record"><strong>${safe(x.direction)} · ${safe(isT?x.company:x.method)}</strong><br>${isT?'رقم الطرف الآخر: '+safe(x.number):'رقم العملية: '+safe(x.transaction)}<br>${isT?'المبلغ: ':'المبلغ: '}${safe(x.amount)} ${safe(isT?x.currency:'ليرة سورية')}<br>${!isT&&x.other?'رقم الطرف الآخر: '+safe(x.other)+'<br>':''}<span class="pill ${x.status==='تم التحويل'||x.status==='تم التأكيد'?'ok':x.status==='لم يتم التحويل'||x.status==='لم يتم التأكيد'?'no':''}">${safe(x.status)}</span><br>اليوم: ${safe(x.day)}<br>التاريخ: ${safe(x.date)} – ${safe(x.time)}</div>`).join('')}
 </script>
-</body>
-</html>
+</body></html>
