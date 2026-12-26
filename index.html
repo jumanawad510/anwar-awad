@@ -48,17 +48,38 @@ footer{text-align:center;color:#888;margin-top:24px;font-size:13px}
 </style>
 </head>
 <body>
-<div id="lock"><div class="panel">
-<div class="logo">AA</div><h2 id="lockTitle">إنشاء رمز PIN</h2>
-<p class="note">رمز تجريبي لفتح الواجهة على هذا الجهاز فقط.</p>
+<div id="auth" class="" style="position:fixed;inset:0;background:#0b0b0bf5;z-index:7;display:grid;place-items:center;padding:18px;overflow:auto"><div class="panel" style="width:min(100%,430px);margin:auto">
+<div class="logo">AA</div><h2 id="authTitle">إنشاء حساب جديد</h2>
+<p class="note" id="authIntro">أول مرة: أدخل اسمك وبريدك وكلمة مرور تجريبية ثم اختر رمز PIN.</p>
+<form id="registerForm">
+<label for="firstName">الاسم الأول</label><input id="firstName" autocomplete="given-name" required>
+<label for="lastName">اسم العائلة</label><input id="lastName" autocomplete="family-name" required>
+<label for="regEmail">البريد الإلكتروني</label><input id="regEmail" type="email" autocomplete="email" required>
+<label for="regPassword">كلمة المرور</label><input id="regPassword" type="password" minlength="6" autocomplete="new-password" required>
+<label for="regPin">رمز PIN من 4 أرقام</label><input id="regPin" class="pin" inputmode="numeric" maxlength="4" type="password" required>
+<button class="full" type="submit">إنشاء الحساب والمتابعة</button>
+</form>
+<form id="loginForm" class="hidden">
+<label for="loginEmail">البريد الإلكتروني</label><input id="loginEmail" type="email" autocomplete="username" required>
+<label for="loginPassword">كلمة المرور</label><input id="loginPassword" type="password" autocomplete="current-password" required>
+<button class="full" type="submit">تسجيل الدخول</button>
+</form>
+<button class="full back" id="showLoginBtn" type="button">لدي حساب — تسجيل الدخول</button>
+<button class="full back hidden" id="showRegisterBtn" type="button">إنشاء حساب جديد</button>
+<div id="authMsg" class="status hidden"></div>
+<p class="note notice">نسخة تجريبية فقط: بيانات الحساب محفوظة على هذا الجهاز والمتصفح، وليست حساباً حقيقياً ولا تستخدم كلمة مرورك الأساسية.</p>
+</div></div>
+<div id="lock" class="hidden"><div class="panel">
+<div class="logo">AA</div><h2>أدخل رمز PIN</h2>
+<p class="note">أدخل رمز PIN الذي اخترته لهذا الحساب.</p>
 <label for="pin">رمز PIN من 4 أرقام</label>
 <input id="pin" class="pin" inputmode="numeric" maxlength="4" type="password" placeholder="••••">
-<button class="full" id="pinBtn" type="button">متابعة</button>
+<button class="full" id="pinBtn" type="button">فتح التطبيق</button>
+<button class="full back" id="backToLoginBtn" type="button">رجوع لتسجيل الدخول</button>
 <div id="pinMsg" class="status hidden"></div>
-<p class="note notice">هذه ليست حماية مصرفية أو نظام حسابات حقيقي.</p>
 </div></div>
 
-<div class="wrap">
+<div class="wrap hidden" id="wrap">
 <header><div class="logo">AA</div><h1>ANWAR AWAD</h1><p class="sub">خدمات تحويل الرصيد وحركة المحافظ</p></header>
 
 <div id="home">
@@ -68,6 +89,7 @@ footer{text-align:center;color:#888;margin-top:24px;font-size:13px}
 <button class="tile" data-open="transferLedgerPanel"><span class="symbol">↗</span><strong>صادر ووارد الرصيد</strong><small>سجل تحويلات الخطوط</small></button>
 <button class="tile" data-open="walletLedgerPanel"><span class="symbol">⇄</span><strong>صادر ووارد المحافظ</strong><small>سجل حركات المحافظ</small></button>
 <button class="tile" data-open="supportPanel"><span class="symbol">☏</span><strong>خدمة العملاء</strong><small>التواصل عبر واتساب</small></button>
+<button class="tile" data-open="settingsPanel"><span class="symbol">⚙</span><strong>الإعدادات</strong><small>الحساب وكلمة المرور وPIN</small></button>
 </div>
 <p class="note notice">اختر القسم الذي تريد الدخول إليه.</p>
 </div>
@@ -128,6 +150,27 @@ footer{text-align:center;color:#888;margin-top:24px;font-size:13px}
 <p class="note notice">تأكد أن الرقم مفعل على واتساب قبل الاعتماد عليه.</p>
 </section>
 
+<section class="panel hidden" id="settingsPanel">
+<button class="back" data-home>← الرئيسية</button>
+<h2>الإعدادات</h2>
+<p class="note" id="profileInfo">إدارة بيانات الحساب التجريبي على هذا الجهاز.</p>
+<h3>تغيير البريد الإلكتروني</h3>
+<form id="emailForm"><label for="newEmail">البريد الإلكتروني الجديد</label><input id="newEmail" type="email" placeholder="name@example.com" required><button class="full" type="submit">حفظ البريد الإلكتروني</button></form>
+<div id="emailMsg" class="status hidden"></div>
+<h3>تغيير كلمة المرور</h3>
+<form id="passwordForm"><label for="oldPassword">كلمة المرور الحالية</label><input id="oldPassword" type="password" autocomplete="current-password"><label for="newPassword">كلمة المرور الجديدة</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" required><button class="full" type="submit">تغيير كلمة المرور</button></form>
+<div id="passwordMsg" class="status hidden"></div>
+<h3>تغيير رمز PIN</h3>
+<form id="changePinForm"><label for="currentPin">رمز PIN الحالي</label><input id="currentPin" inputmode="numeric" maxlength="4" type="password" required><label for="newPin">رمز PIN الجديد (4 أرقام)</label><input id="newPin" inputmode="numeric" maxlength="4" type="password" required><button class="full" type="submit">حفظ رمز PIN</button></form>
+<div id="changePinMsg" class="status hidden"></div>
+<h3>الحساب</h3>
+<button class="full" id="createAccountBtn" type="button">إنشاء حساب تجريبي جديد</button>
+<button class="full" id="switchAccountBtn" type="button">الدخول إلى حساب آخر</button>
+<button class="full" id="logoutBtn" type="button">تسجيل الخروج من الحساب</button>
+<div id="accountMsg" class="status hidden"></div>
+<p class="note notice">تنبيه: هذه الإعدادات تجريبية ومحفوظة محلياً على هذا المتصفح فقط. لا تستخدم كلمة مرور حقيقية أو بيانات حساب مالي. الحسابات تجريبية على هذا الجهاز فقط، ولا يمكن استعادتها من جهاز آخر. لا تستخدم كلمة مرورك الحقيقية.</p>
+</section>
+
 <div class="panel note notice"><b>تنبيه مهم:</b> هذه نسخة تجريبية تحفظ السجلات على الجهاز والمتصفح الحالي فقط. طلب التحويل أو التعبئة لا ينفذ معاملة مالية حقيقية ولا يضيف رصيداً تلقائياً. حالة «قيد التحقق» لا تتحول إلى نجاح إلا بعد تحقق فعلي من جهة مخولة. يلزم خادم آمن وقاعدة بيانات وربط رسمي مع مزود الخدمة لمزامنة السجلات وتنفيذ العمليات. لا تدخل كلمات مرور المحافظ أو رموز التحقق.</div>
 <footer>ANWAR AWAD ©</footer>
 </div>
@@ -138,15 +181,24 @@ footer{text-align:center;color:#888;margin-top:24px;font-size:13px}
 const $=id=>document.getElementById(id);
 const read=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}};
 const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-let pinSaved=localStorage.getItem('anwar_demo_pin');
-if(pinSaved){$('lockTitle').textContent='إدخال رمز PIN';$('pinBtn').textContent='فتح التطبيق'}
+let currentAccountId=localStorage.getItem('anwar_current_account')||'';
+let currentAccount=null;
+const accounts=()=>read('anwar_demo_accounts');
+const saveAccounts=a=>write('anwar_demo_accounts',a);
+async function digest(v){const data=new TextEncoder().encode(v);const hash=await crypto.subtle.digest('SHA-256',data);return [...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function setAuthMode(mode){$('registerForm').classList.toggle('hidden',mode!=='register');$('loginForm').classList.toggle('hidden',mode!=='login');$('showLoginBtn').classList.toggle('hidden',mode!=='register');$('showRegisterBtn').classList.toggle('hidden',mode!=='login');$('authTitle').textContent=mode==='register'?'إنشاء حساب جديد':'تسجيل الدخول';$('authIntro').textContent=mode==='register'?'أول مرة: أدخل الاسم الأول واسم العائلة والبريد وكلمة مرور تجريبية ورمز PIN.':'أدخل بريدك الإلكتروني وكلمة المرور، ثم رمز PIN.';$('authMsg').classList.add('hidden')}
+function showAuth(mode='login'){$('auth').classList.remove('hidden');$('lock').classList.add('hidden');$('wrap')?.classList.add('hidden');setAuthMode(mode)}
+function showPin(){ $('auth').classList.add('hidden');$('lock').classList.remove('hidden');$('pin').value='';$('pinMsg').classList.add('hidden') }
+if(accounts().length===0){setAuthMode('register')}else{setAuthMode('login')}
+$('showLoginBtn').onclick=()=>setAuthMode('login');$('showRegisterBtn').onclick=()=>setAuthMode('register');
+$('regPin').addEventListener('input',()=>{$('regPin').value=$('regPin').value.replace(/\D/g,'').slice(0,4)});
 $('pin').addEventListener('input',()=>{$('pin').value=$('pin').value.replace(/\D/g,'').slice(0,4)});
-$('pinBtn').onclick=()=>{let v=$('pin').value;if(!/^\d{4}$/.test(v)){$('pinMsg').textContent='أدخل أربعة أرقام بالضبط.';$('pinMsg').classList.remove('hidden');return}
-if(pinSaved&&v!==pinSaved){$('pinMsg').textContent='الرمز غير صحيح.';$('pinMsg').classList.remove('hidden');$('pin').value='';return}
-if(!pinSaved){localStorage.setItem('anwar_demo_pin',v);pinSaved=v}
-$('lock').classList.add('hidden')};
-const panels=['transferPanel','walletPanel','transferLedgerPanel','walletLedgerPanel','supportPanel'];
-function showPanel(id){$('home').classList.toggle('hidden',!!id);panels.forEach(p=>$(p).classList.toggle('hidden',p!==id));if(id==='transferLedgerPanel')renderTransfer();if(id==='walletLedgerPanel')renderWallet()}
+$('registerForm').onsubmit=async e=>{e.preventDefault();let first=$('firstName').value.trim(),last=$('lastName').value.trim(),email=$('regEmail').value.trim().toLowerCase(),password=$('regPassword').value,pin=$('regPin').value;if(password.length<6){showMsg('authMsg','اجعل كلمة المرور 6 أحرف على الأقل.');return}if(!/^\d{4}$/.test(pin)){showMsg('authMsg','رمز PIN يجب أن يتكون من أربعة أرقام.');return}let a=accounts();if(a.some(x=>x.email===email)){showMsg('authMsg','هذا البريد مستخدم في حساب تجريبي على هذا الجهاز.');return}let id='acc_'+Date.now();a.push({id,first,last,email,passwordHash:await digest(password),pinHash:await digest(pin)});saveAccounts(a);currentAccountId=id;currentAccount=a[a.length-1];localStorage.setItem('anwar_current_account',id);$('auth').classList.add('hidden');$('lock').classList.add('hidden');$('wrap').classList.remove('hidden');showPanel(null);alert('تم إنشاء الحساب التجريبي بنجاح.');};
+$('loginForm').onsubmit=async e=>{e.preventDefault();let email=$('loginEmail').value.trim().toLowerCase(),passwordHash=await digest($('loginPassword').value),a=accounts(),found=a.find(x=>x.email===email&&x.passwordHash===passwordHash);if(!found){showMsg('authMsg','البريد الإلكتروني أو كلمة المرور غير صحيحة.');return}currentAccount=found;currentAccountId=found.id;localStorage.setItem('anwar_current_account',found.id);$('wrap').classList.remove('hidden');showPin()};
+$('pinBtn').onclick=async()=>{let v=$('pin').value;if(!/^\d{4}$/.test(v)){showMsg('pinMsg','أدخل أربعة أرقام بالضبط.');return}if(!currentAccount){showAuth('login');return}if(await digest(v)!==currentAccount.pinHash){showMsg('pinMsg','رمز PIN غير صحيح.');$('pin').value='';return}$('lock').classList.add('hidden');$('wrap').classList.remove('hidden');showPanel(null)};
+$('backToLoginBtn').onclick=()=>{localStorage.removeItem('anwar_current_account');currentAccount=null;currentAccountId='';showAuth('login')};
+const panels=['transferPanel','walletPanel','transferLedgerPanel','walletLedgerPanel','supportPanel','settingsPanel'];
+function showPanel(id){$('home').classList.toggle('hidden',!!id);panels.forEach(p=>$(p).classList.toggle('hidden',p!==id));if(id==='transferLedgerPanel')renderTransfer();if(id==='walletLedgerPanel')renderWallet();if(id==='settingsPanel')loadSettings()}
 document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>showPanel(b.dataset.open));
 document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>showPanel(null));
 function dateInfo(){let d=new Date();return {day:d.toLocaleDateString('ar',{weekday:'long'}),date:d.toLocaleDateString('ar',{year:'numeric',month:'long',day:'numeric'}),time:d.toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'})}}
@@ -158,6 +210,15 @@ function renderTransfer(){let items=read('anwar_transfer_requests'),target=$('tr
 target.innerHTML=items.map((x,i)=>`<div class="record"><strong>${safe(x.direction)} · ${safe(x.company)}</strong><br>الرقم: ${safe(x.number)}<br>المبلغ: ${safe(x.amount)} ${safe(x.currency)}<br><span class="pill">${safe(x.status)}</span><br>اليوم: ${safe(x.day)}<br>التاريخ: ${safe(x.date)} – الساعة: ${safe(x.time)}</div>`).join('')}
 function renderWallet(){let items=read('anwar_wallet_records'),target=$('walletRecords');if(!items.length){target.innerHTML='<div class="empty">لا توجد حركات مسجلة بعد.</div>';return}
 target.innerHTML=items.map(x=>`<div class="record"><strong>${safe(x.direction)} · ${safe(x.method)}</strong><br>رقم العملية: ${safe(x.transaction)}<br>المبلغ: ${safe(x.amount)} ${safe(x.currency)}<br><span class="pill">${safe(x.status)}</span><br>اليوم: ${safe(x.day)}<br>التاريخ: ${safe(x.date)} – الساعة: ${safe(x.time)}</div>`).join('')}
+function loadSettings(){if(!currentAccount)return;$('newEmail').value=currentAccount.email;$('profileInfo').textContent=`الحساب: ${currentAccount.first} ${currentAccount.last} — ${currentAccount.email}`}
+function showMsg(id,msg){$(id).textContent=msg;$(id).classList.remove('hidden')}
+$('emailForm').onsubmit=e=>{e.preventDefault();let email=$('newEmail').value.trim().toLowerCase(),a=accounts();if(a.some(x=>x.email===email&&x.id!==currentAccountId)){showMsg('emailMsg','هذا البريد مستخدم في حساب آخر.');return}let x=a.find(x=>x.id===currentAccountId);if(!x)return;x.email=email;saveAccounts(a);currentAccount=x;loadSettings();showMsg('emailMsg','تم تغيير البريد الإلكتروني التجريبي.') }
+$('passwordForm').onsubmit=async e=>{e.preventDefault();let a=accounts(),x=a.find(x=>x.id===currentAccountId);if(!x||await digest($('oldPassword').value)!==x.passwordHash){showMsg('passwordMsg','كلمة المرور الحالية غير صحيحة.');return}if($('newPassword').value.length<6){showMsg('passwordMsg','كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.');return}x.passwordHash=await digest($('newPassword').value);saveAccounts(a);currentAccount=x;e.target.reset();showMsg('passwordMsg','تم تغيير كلمة المرور التجريبية.')}
+$('changePinForm').onsubmit=async e=>{e.preventDefault();let a=accounts(),x=a.find(x=>x.id===currentAccountId),old=$('currentPin').value,n=$('newPin').value;if(!x||await digest(old)!==x.pinHash){showMsg('changePinMsg','رمز PIN الحالي غير صحيح.');return}if(!/^\d{4}$/.test(n)){showMsg('changePinMsg','رمز PIN يجب أن يتكون من أربعة أرقام.');return}x.pinHash=await digest(n);saveAccounts(a);currentAccount=x;e.target.reset();showMsg('changePinMsg','تم تغيير رمز PIN التجريبي.')}
+$('logoutBtn').onclick=()=>{localStorage.removeItem('anwar_current_account');currentAccount=null;currentAccountId='';showAuth('login')};
+$('createAccountBtn').onclick=()=>{localStorage.removeItem('anwar_current_account');currentAccount=null;currentAccountId='';$('wrap').classList.add('hidden');showAuth('register')};
+$('switchAccountBtn').onclick=()=>{localStorage.removeItem('anwar_current_account');currentAccount=null;currentAccountId='';$('wrap').classList.add('hidden');showAuth('login')};
+
 </script>
 </body>
 </html>
