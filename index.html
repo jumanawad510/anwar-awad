@@ -127,7 +127,7 @@ footer{text-align:center;color:#888;margin-top:24px;font-size:13px}
 <section class="panel hidden" id="walletPanel">
 <button class="back" data-home>← الرئيسية</button>
 <h2>تعبئة المحفظة</h2>
-<p class="note">أدخل بيانات الإيصال التجريبي ليُسجّل الطلب بانتظار التحقق.</p>
+<p class="note">بعد التحويل عبر شام كاش، سجّل رقم العملية والمبلغ. سيبقى الطلب قيد التحقق حتى تتأكد بنفسك من وصول الحوالة فعلياً.</p>
 <form id="walletForm">
 <label for="walletMethod">نوع المحفظة</label>
 <select id="walletMethod" required><option value="">اختر المحفظة</option><option>شام كاش</option><option>سيريتل كاش</option></select>
@@ -238,13 +238,28 @@ function updateShamCashDetails(){const method=$('walletMethod').value;$('shamCas
 $('walletMethod').addEventListener('change',updateShamCashDetails);
 $('copyShamCashId').addEventListener('click',async()=>{const value=$('shamCashId').textContent;try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value)}else{const field=document.createElement('textarea');field.value=value;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const ok=document.execCommand('copy');field.remove();if(!ok)throw new Error('copy failed')} $('copyShamCashMsg').textContent='تم نسخ معرّف شام كاش.'}catch(err){$('copyShamCashMsg').textContent='تعذر النسخ تلقائياً. اضغط مطولاً على المعرّف لنسخه.'}});
 
-$('walletForm').onsubmit=e=>{e.preventDefault();let arr=read('anwar_wallet_records');arr.unshift({direction:'وارد',method:$('walletMethod').value,transaction:$('walletTransaction').value,amount:$('walletAmount').value,currency:'الليرة السورية الجديدة (ل.س)',status:'قيد التحقق – لم تتم إضافة رصيد',...dateInfo()});write('anwar_wallet_records',arr);$('walletMsg').textContent='تم تسجيل طلب التعبئة تجريبياً. لن يُضاف رصيد قبل التحقق الفعلي.';$('walletMsg').classList.remove('hidden');e.target.reset();updateShamCashDetails();$('copyShamCashMsg').textContent='';};
+$('walletForm').onsubmit=e=>{e.preventDefault();let arr=read('anwar_wallet_records');arr.unshift({direction:'وارد',method:$('walletMethod').value,transaction:$('walletTransaction').value.trim(),amount:$('walletAmount').value,currency:'الليرة السورية الجديدة (ل.س)',status:'قيد التحقق – لم تتم إضافة رصيد',...dateInfo()});write('anwar_wallet_records',arr);$('walletMsg').textContent='تم تسجيل الطلب. افتح سجل حركات المحافظ، وتأكد من وصول المبلغ فعلياً قبل الضغط على زر التأكيد. الرصيد المعروض تجريبي ومحفوظ على هذا الجهاز فقط.';$('walletMsg').classList.remove('hidden');e.target.reset();updateShamCashDetails();$('copyShamCashMsg').textContent='';};
 function statusClass(s){return s.includes('تم')&&!s.includes('لم')?'ok':s.includes('لم')?'no':''}
 function renderBalance(){const key='anwar_demo_balance_'+(currentAccountId||'guest');const n=Number(localStorage.getItem(key)||0);$('walletBalance').textContent=(Number.isFinite(n)?n:0).toLocaleString('ar-SY')+' ل.س';}
 function renderTransfer(){let items=read('anwar_transfer_requests'),target=$('transferRecords');if(!items.length){target.innerHTML='<div class="empty">لا توجد حركات مسجلة بعد.</div>';return}
 target.innerHTML=items.map((x,i)=>`<div class="record"><strong>${safe(x.direction)} · ${safe(x.company)}</strong><br>الرقم: ${safe(x.number)}<br>المبلغ: ${safe(x.amount)} ${x.currency==='الليرة السورية الجديدة (ل.س)'?'ل.س':'(سجل سابق بعملة غير محددة؛ لم يُحوّل)'}<br><span class="pill">${safe(x.status)}</span><br>اليوم: ${safe(x.day)}<br>التاريخ: ${safe(x.date)} – الساعة: ${safe(x.time)}</div>`).join('')}
+function verifyWalletRecord(index){
+ let items=read('anwar_wallet_records'),item=items[index];
+ if(!item || item.status!=='قيد التحقق – لم تتم إضافة رصيد') return;
+ if(!confirm('هل تحققت بنفسك من وصول الحوالة فعلياً إلى حسابك في شام كاش؟ لا تؤكد إذا لم يظهر المبلغ في حسابك.')) return;
+ const amount=Number(item.amount);
+ if(!Number.isFinite(amount)||amount<=0){alert('المبلغ غير صالح.');return}
+ const key='anwar_demo_balance_'+(currentAccountId||'guest');
+ const current=Number(localStorage.getItem(key)||0);
+ localStorage.setItem(key,String(current+amount));
+ item.status='تم التحقق يدوياً وإضافة الرصيد التجريبي';
+ item.verifiedAt=new Date().toISOString();
+ items[index]=item;write('anwar_wallet_records',items);
+ renderWallet();renderBalance();
+}
 function renderWallet(){let items=read('anwar_wallet_records'),target=$('walletRecords');if(!items.length){target.innerHTML='<div class="empty">لا توجد حركات مسجلة بعد.</div>';return}
-target.innerHTML=items.map(x=>`<div class="record"><strong>${safe(x.direction)} · ${safe(x.method)}</strong><br>رقم العملية: ${safe(x.transaction)}<br>المبلغ: ${safe(x.amount)} ل.س<br><span class="pill">${safe(x.status)}</span><br>اليوم: ${safe(x.day)}<br>التاريخ: ${safe(x.date)} – الساعة: ${safe(x.time)}</div>`).join('')}
+target.innerHTML=items.map((x,i)=>`<div class="record"><strong>${safe(x.direction)} · ${safe(x.method)}</strong><br>رقم العملية: ${safe(x.transaction)}<br>المبلغ: ${safe(x.amount)} ل.س<br><span class="pill">${safe(x.status)}</span><br>اليوم: ${safe(x.day)}<br>التاريخ: ${safe(x.date)} – الساعة: ${safe(x.time)}${x.status==='قيد التحقق – لم تتم إضافة رصيد'?`<div class="record-actions"><button type="button" data-verify-wallet="${i}">تأكيد الوصول وإضافة الرصيد التجريبي</button></div>`:''}</div>`).join('')
+target.querySelectorAll('[data-verify-wallet]').forEach(btn=>btn.addEventListener('click',()=>verifyWalletRecord(Number(btn.dataset.verifyWallet))))}
 function loadSettings(){if(!currentAccount)return;$('newEmail').value=currentAccount.email;$('profileInfo').textContent=`الحساب: ${currentAccount.first} ${currentAccount.last} — ${currentAccount.email}`}
 function showMsg(id,msg){$(id).textContent=msg;$(id).classList.remove('hidden')}
 $('emailForm').onsubmit=e=>{e.preventDefault();let email=$('newEmail').value.trim().toLowerCase(),a=accounts();if(a.some(x=>x.email===email&&x.id!==currentAccountId)){showMsg('emailMsg','هذا البريد مستخدم في حساب آخر.');return}let x=a.find(x=>x.id===currentAccountId);if(!x)return;x.email=email;saveAccounts(a);currentAccount=x;loadSettings();showMsg('emailMsg','تم تغيير البريد الإلكتروني التجريبي.') }
